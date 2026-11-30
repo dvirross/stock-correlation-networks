@@ -2,7 +2,7 @@
 
 Requires the user's existing close_data.csv; does not redistribute it.
 Run from repository root:
-python research/stock-networks/editorial-validation/steiner_observed_pilot.py \
+python editorial-validation/steiner_observed_pilot.py \
   --input /path/to/close_data.csv --out /path/to/derived/results
 
 The panel is explicitly survivorship-conditioned and selected retrospectively.

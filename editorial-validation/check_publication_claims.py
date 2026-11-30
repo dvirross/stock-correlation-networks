@@ -1,7 +1,11 @@
 """Publication-number regression checks for the Stock Networks website article.
 
-Run on a checkout of the dvirross.com site repository (it reads the article text and research/stock-networks/results):
-  python research/stock-networks/editorial-validation/check_publication_claims.py --root .
+Paths default to this repository, resolved from the script's location, so it runs from any directory:
+  python editorial-validation/check_publication_claims.py                         # results/ and METHODOLOGY.md only
+  python editorial-validation/check_publication_claims.py --site-root ../site     # plus article text, images, chart JSON
+
+--site-root (alias --root) is a checkout of the dvirross.com site repository. Without it (or --article) the article, image and
+chart checks are listed as SKIPPED, never counted as passed. --results and --methodology override the defaults.
 
 Uses ONLY the Python standard library and committed CSVs. It does not read or
 redistribute private prices. Complements, never replaces, notebooks, Python
@@ -29,18 +33,59 @@ def near(a: float, b: float, tol: float = 0.00015) -> bool:
 
 
 def main() -> None:
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--root", type=Path, default=Path("."))
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    repo = Path(__file__).resolve().parent.parent
+    p.add_argument("--site-root", "--root", dest="site_root", type=Path, default=None,
+                   help="checkout of the website repository (article, images, chart JSON); optional")
+    p.add_argument("--article", type=Path, default=None,
+                   help="article markdown (default: <site-root>/src/content/quant-notes/stock-networks-correlation-sna.md)")
+    p.add_argument("--results", type=Path, default=repo / "results", help="default: results/ of this repository")
+    p.add_argument("--methodology", type=Path, default=repo / "METHODOLOGY.md", help="default: METHODOLOGY.md of this repository")
     args = p.parse_args()
-    root = args.root.resolve()
-    results = root / "research/stock-networks/results"
-    article_path = root / "src/content/quant-notes/stock-networks-correlation-sna.md"
-    a = article_path.read_text(encoding="utf-8")
-    errors, warnings, passed = [], [], []
+    root = args.site_root.resolve() if args.site_root else None
+    results = args.results.resolve()
+    article_path = args.article or (root / "src/content/quant-notes/stock-networks-correlation-sna.md" if root else None)
+    errors, warnings, passed, skipped = [], [], [], []
 
     def check(condition: bool, message: str) -> None:
         (passed if condition else errors).append(message)
 
+    if article_path is None:
+        skipped.append("article text checks (pass --site-root or --article)")
+    elif not article_path.is_file():
+        errors.append(f"Missing article: {article_path}")
+    else:
+        _article_checks(article_path.read_text(encoding="utf-8"), check, warnings)
+
+    if root is None:
+        skipped.append("site static images and generated Figure 5 chart JSON (pass --site-root)")
+    else:
+        _site_checks(root, check, errors)
+
+    _results_checks(results, check, errors)
+
+    method_file = args.methodology
+    if not method_file.is_file():
+        errors.append(f"Missing methodology file: {method_file}")
+    else:
+        methods = method_file.read_text(encoding="utf-8")
+        check("empirical results not yet produced" not in methods.lower(),
+              "Methodology status reflects Phase B empirical completion")
+        check("Trade at the close of t paying" not in methods,
+              "Methodology portfolio timeline reflects next-close execution")
+
+    print(f"Checked: {len(passed)} PASSED, {len(errors)} BLOCKERS, {len(warnings)} WARNINGS, {len(skipped)} SKIPPED")
+    for m in skipped:
+        print("SKIP:", m)
+    for m in errors:
+        print("BLOCK:", m)
+    for m in warnings:
+        print("WARN:", m)
+    if errors:
+        raise SystemExit(1)
+
+
+def _article_checks(a: str, check, warnings: list) -> None:
     # Syntax and editorial claims that were previously shown to be misleading.
     check("PORTFOLIO_SECTION" not in a, "No unfilled portfolio placeholder in website article")
     check("share only 42% of their MST edges" not in a,
@@ -60,6 +105,8 @@ def main() -> None:
     if "noise floor" in a.lower():
         warnings.append("Bootstrap-pair similarity should be labelled conditional SAME-WINDOW reference, not validated no-change null.")
 
+
+def _results_checks(results: Path, check, errors: list) -> None:
     s = read_csv(results / "structure_headline.csv")
     stats = {r["graph"]: r for r in s}
     m = stats.get("MST")
@@ -134,24 +181,6 @@ def main() -> None:
             check(int(v[full_key]["intermediates"]) == 0,
                   "2024 exact full-graph Steiner reports zero intermediate stocks")
 
-    for png in ("05-persistence.png", "08b-steiner-panels.png"):
-        check((root / "public/images/writing/stock-networks" / png).is_file(),
-              f"Static fallback image exists: {png}")
-
-    # Generated Plotly JSON is deployed as an artifact and can go stale even
-    # after correcting the plot-producing Python script and article prose.
-    chart5_path = root / "public/charts/stock-networks/05-persistence.json"
-    if chart5_path.is_file():
-        chart5 = json.loads(chart5_path.read_text(encoding="utf-8"))
-        captions = [str(t.get("name", "")) for t in chart5.get("data", [])]
-        check(not any("no-change noise floor" in name.lower() for name in captions),
-              "Shipped Figure 5 Plotly legend does not claim a calibrated no-change noise floor")
-        check(any("same-window" in name.lower() and "reference" in name.lower()
-                  for name in captions),
-              "Shipped Figure 5 trace identifies conditional same-window Bootstrap reference")
-    else:
-        errors.append("Missing generated Figure 5 Plotly JSON")
-
     # Recompute portfolio risks directly from DAILY net returns, independently
     # from the research code that produced the summary CSV.
     wf = results / "walkforward_summary.csv"
@@ -217,21 +246,25 @@ def main() -> None:
     else:
         errors.append("Missing a final portfolio CSV/return-series/bootstrap JSON")
 
-    method_file = root / "research/stock-networks/METHODOLOGY.md"
-    if method_file.is_file():
-        methods = method_file.read_text(encoding="utf-8")
-        check("empirical results not yet produced" not in methods.lower(),
-              "Methodology status reflects Phase B empirical completion")
-        check("Trade at the close of t paying" not in methods,
-              "Methodology portfolio timeline reflects next-close execution")
 
-    print(f"Checked: {len(passed)} PASSED, {len(errors)} BLOCKERS, {len(warnings)} WARNINGS")
-    for m in errors:
-        print("BLOCK:", m)
-    for m in warnings:
-        print("WARN:", m)
-    if errors:
-        raise SystemExit(1)
+def _site_checks(root: Path, check, errors: list) -> None:
+    for png in ("05-persistence.png", "08b-steiner-panels.png"):
+        check((root / "public/images/writing/stock-networks" / png).is_file(),
+              f"Static fallback image exists: {png}")
+
+    # Generated Plotly JSON is deployed as an artifact and can go stale even
+    # after correcting the plot-producing Python script and article prose.
+    chart5_path = root / "public/charts/stock-networks/05-persistence.json"
+    if chart5_path.is_file():
+        chart5 = json.loads(chart5_path.read_text(encoding="utf-8"))
+        captions = [str(t.get("name", "")) for t in chart5.get("data", [])]
+        check(not any("no-change noise floor" in name.lower() for name in captions),
+              "Shipped Figure 5 Plotly legend does not claim a calibrated no-change noise floor")
+        check(any("same-window" in name.lower() and "reference" in name.lower()
+                  for name in captions),
+              "Shipped Figure 5 trace identifies conditional same-window Bootstrap reference")
+    else:
+        errors.append("Missing generated Figure 5 Plotly JSON")
 
 
 if __name__ == "__main__":

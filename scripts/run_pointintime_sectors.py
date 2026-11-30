@@ -1,7 +1,7 @@
 """Rerun the sector-dependent rolling statistics with dated GICS labels instead of end-2024 labels.
 
 Needs the private price panel (data/panel_adjusted_close.csv, see data/README.md) and
-data/derived/sector_verification.csv from scripts/verify_sectors.py. Run from research/stock-networks:
+data/derived/sector_verification.csv from scripts/verify_sectors.py. Run from the repository root:
 
     python scripts/run_pointintime_sectors.py
 

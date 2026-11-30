@@ -14,8 +14,8 @@ scheme; neither causal attribution nor universal regime-change significance
 follows. Vary the block length, the endpoint and universe.
 
 Example:
- python research/stock-networks/editorial-validation/temporal_stationary_null.py \
-   --prices-csv research/stock-networks/data/panel_adjusted_close.csv \
+ python editorial-validation/temporal_stationary_null.py \
+   --prices-csv data/panel_adjusted_close.csv \
    --ends 2008-12-31 2017-12-29 2024-12-30 \
    --blocks 5 10 21 42 --replicates 400 --output /tmp/temporal_pooled_bootstrap.csv
 

@@ -2,9 +2,9 @@
 
 Exploratory graph objective only; no causal, investable, or point-in-time claims.
 Example:
-    python research/stock-networks/editorial-validation/steiner_single_hub.py --self-test
-    python research/stock-networks/editorial-validation/steiner_single_hub.py \
-      --prices-csv research/stock-networks/data/panel_adjusted_close.csv \
+    python editorial-validation/steiner_single_hub.py --self-test
+    python editorial-validation/steiner_single_hub.py \
+      --prices-csv data/panel_adjusted_close.csv \
       --end 2024-12-30 --window 252 --terminals AAPL MSFT AMZN GOOGL
 
 Only the terminal set must be prespecified; an auxiliary candidate may be any

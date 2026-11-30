@@ -30,6 +30,7 @@ METHODOLOGY.md        data conventions, panel rule, every method, seeds, and wha
 pip install -r requirements.txt
 pytest -q                                                   # 49 tests, no data needed
 node editorial-validation/portfolio_block_sensitivity.mjs   # runs on the committed results
+python editorial-validation/check_publication_claims.py    # claims checker on the committed results (add --site-root for the article)
 ```
 
 The full analysis needs the price panel, which is not redistributed. `data/README.md` explains how to rebuild it and which tickers were excluded and why; then run `scripts/run_part1.py` to `run_part5.py` and `scripts/make_figures.py`, or the notebook.

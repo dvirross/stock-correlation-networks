@@ -5,7 +5,7 @@ Supported inputs
                          e.g. the Drive folders data2003 and data_2004_2024
   --wide FILE            a wide CSV (date column plus one close column per ticker), e.g. close_data.csv
 
-Usage (from research/stock-networks):
+Usage (from the repository root):
   python scripts/prepare_prices.py --per-ticker-dir path/to/data2003 --field Close --adjusted yes --source "yfinance, retrieved 2025-03-27" --out data/prices_adjusted_close.csv
 
 Nothing is fabricated or repaired: empty or unreadable ticker files are listed as missing, and the quality report flags suspect jumps.
