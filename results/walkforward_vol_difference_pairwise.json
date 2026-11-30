@@ -1,0 +1,57 @@
+{
+  "_note": "estimate = ann_vol(first) - ann_vol(second); 95% moving-block bootstrap percentile interval on the paired daily net returns (10 bps, execution_lag=1); same bootstrap as run_part4.py",
+  "_volatility": {
+    "equal_weight": 0.19734940037086868,
+    "min_variance": 0.1315317211625614,
+    "hrp": 0.16309198366762703,
+    "mst_inverse_degree": 0.194493221475656
+  },
+  "mst_inverse_degree_minus_hrp": {
+    "estimate": 0.031401237808028976,
+    "ci_low": 0.02626793805325234,
+    "ci_high": 0.037426591439740094,
+    "block": 21,
+    "n_boot": 2000,
+    "seed": 11
+  },
+  "mst_inverse_degree_minus_min_variance": {
+    "estimate": 0.06296150031309461,
+    "ci_low": 0.05326914393441211,
+    "ci_high": 0.0739605699694472,
+    "block": 21,
+    "n_boot": 2000,
+    "seed": 11
+  },
+  "mst_inverse_degree_minus_equal_weight": {
+    "estimate": -0.0028561788952126688,
+    "ci_low": -0.0033383321584453075,
+    "ci_high": -0.0024072245914163533,
+    "block": 21,
+    "n_boot": 2000,
+    "seed": 11
+  },
+  "hrp_minus_min_variance": {
+    "estimate": 0.031560262505065634,
+    "ci_low": 0.026271067105156486,
+    "ci_high": 0.037229977952368286,
+    "block": 21,
+    "n_boot": 2000,
+    "seed": 11
+  },
+  "hrp_minus_equal_weight": {
+    "estimate": -0.034257416703241644,
+    "ci_low": -0.040259947035169684,
+    "ci_high": -0.02900150713296467,
+    "block": 21,
+    "n_boot": 2000,
+    "seed": 11
+  },
+  "min_variance_minus_equal_weight": {
+    "estimate": -0.06581767920830728,
+    "ci_low": -0.07676726317921587,
+    "ci_high": -0.05597586341986281,
+    "block": 21,
+    "n_boot": 2000,
+    "seed": 11
+  }
+}
