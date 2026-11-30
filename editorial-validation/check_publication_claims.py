@@ -53,6 +53,8 @@ def main() -> None:
           "MST volatility difference is described as economically small, not statistically absent")
     check("10.1142/S0218127407018415" in a, "Tumminello et al. (2007) DOI corrected")
     check("10.1002/net.3230010302" in a, "Dreyfus and Wagner (1971) publisher DOI supplied")
+    if "10.1016/j.physa.2018.08.020" not in a.lower():
+        warnings.append("Musciotto et al. (2018), Physica A, doi:10.1016/j.physa.2018.08.020 (bootstrap validation of MST links) is not cited.")
     check("unverified" in a.lower() and "survivor" in a.lower(),
           "Unverified sectors and survival-conditioned panel disclosed")
     if "noise floor" in a.lower():

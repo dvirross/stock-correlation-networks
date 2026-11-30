@@ -4,6 +4,8 @@ Reproducible analysis behind the article [From Correlation Matrices to Stock Net
 
 The question: what does a network built from a stock correlation matrix reveal, which of its features are artifacts of the construction, and how much of it is stable? The data are real daily returns of 203 stocks that were continuous S&P 500 members from 2003 to 2024 (a survivor panel, disclosed and measured). Nothing in this repository is investment advice, and the portfolio check reports risk only, not returns.
 
+Closest prior work on how reliable correlation-based trees are: Tumminello et al. (2007), [doi:10.1142/S0218127407018415](https://doi.org/10.1142/S0218127407018415) (bootstrap reliability of MST links), and Musciotto et al. (2018), [doi:10.1016/j.physa.2018.08.020](https://doi.org/10.1016/j.physa.2018.08.020) (bootstrap validation of MST links). Full references in `METHODOLOGY.md`, section 1.
+
 ## What is here
 
 ```
