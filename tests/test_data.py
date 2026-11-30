@@ -3,6 +3,7 @@ import pandas as pd
 import pytest
 
 from stocknet import data as dt
+from stocknet import pipeline as pl
 
 
 def _prices():
@@ -68,3 +69,10 @@ def test_coverage_does_not_count_a_stale_carried_forward_price(tmp_path):
     assert cov.loc[idx[5], "with_prices"] == 1                        # BBB's last price is stale and must not count as covered
     cov_lag = dt.coverage_by_date(m, prices, [idx[4]], max_lag_days=2)
     assert cov_lag.loc[idx[4], "with_prices"] == 2                    # within a bounded two-observation lag it still counts
+
+
+def test_load_panel_stops_with_clear_message_when_panel_missing(tmp_path):
+    sectors = tmp_path / "sectors.csv"
+    sectors.write_text("ticker,sector,source\nAAA,Energy,test\n")
+    with pytest.raises(FileNotFoundError, match="data/README.md"):
+        pl.load_panel(tmp_path / "panel_adjusted_close.csv", sectors)

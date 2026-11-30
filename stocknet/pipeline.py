@@ -2,6 +2,8 @@
 except ``recoverability`` (explicitly labelled synthetic mechanism test in reliability.planted_block_recovery)."""
 from __future__ import annotations
 
+from pathlib import Path
+
 import networkx as nx
 import numpy as np
 import pandas as pd
@@ -15,6 +17,11 @@ ESTIMATOR_FNS = dp.ESTIMATORS
 
 
 def load_panel(prices_csv, sectors_csv):
+    """Read the private price panel and the sector labels; stop with a clear message if either file is missing."""
+    for path in (prices_csv, sectors_csv):
+        if not Path(path).is_file():
+            raise FileNotFoundError(f"{path} not found. The price panel is not redistributed: rebuild it as described in data/README.md "
+                                    "(scripts/audit_universe.py writes data/panel_adjusted_close.csv).")
     px = pd.read_csv(prices_csv, index_col=0, parse_dates=True)
     sec = pd.read_csv(sectors_csv).set_index("ticker").sector.to_dict()
     returns = px.pct_change(fill_method=None).iloc[1:]

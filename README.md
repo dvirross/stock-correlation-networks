@@ -11,7 +11,7 @@ Closest prior work on how reliable correlation-based trees are: Tumminello et al
 ```
 stocknet/             data checks, correlation measures, MST / PMFG / fixed-density filters, bootstrap,
                       exact Steiner trees (Dreyfus-Wagner), portfolio rules, walk-forward accounting, Plotly builders
-tests/                49 unit tests on small hand-made inputs with known answers (no market data)
+tests/                50 unit tests on small hand-made inputs with known answers (no market data)
 scripts/              audit_universe.py (panel definition), run_part1.py ... run_part5.py, make_figures.py,
                       verify_sectors.py, run_pointintime_sectors.py, check_min_variance_solver.py,
                       prepare_prices.py, fetch_yfinance_template.py
@@ -28,7 +28,7 @@ METHODOLOGY.md        data conventions, panel rule, every method, seeds, and wha
 
 ```bash
 pip install -r requirements.txt
-pytest -q                                                   # 49 tests, no data needed
+pytest -q                                                   # 50 tests, no data needed
 node editorial-validation/portfolio_block_sensitivity.mjs   # runs on the committed results
 python editorial-validation/check_publication_claims.py    # claims checker on the committed results (add --site-root for the article)
 ```
