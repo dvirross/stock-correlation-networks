@@ -4,7 +4,8 @@ Inputs (kept outside git, see data/README.md): a folder of yfinance per-ticker C
 file sizes (listing_all.csv: ticker,file_id,file_size) and sp_500_historical_components.csv.
 
 Panel rule (fixed before any network result was computed):
-  1. S&P 500 member on every membership snapshot from 2003-01-06 to 2025-03-25 (continuous membership, same symbol throughout);
+  1. S&P 500 member on every membership snapshot from 2003-01-06 to the last one in the file, 2025-03-25 here (no end date is passed
+     to load_membership; continuous membership, same symbol throughout);
   2. at least 99% valid adjusted closes on all trading days 2003-01-02 to 2024-12-30.
 Everything else is listed with its reason. This is a LONG-LIVED SURVIVOR panel; it supports structural and stability analysis but not
 unbiased performance claims.
