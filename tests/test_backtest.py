@@ -23,6 +23,35 @@ def test_no_lookahead_weights_depend_only_on_past(factor_returns, membership):
         assert np.allclose(base.weights[d].sort_index().values, alt.weights[d].sort_index().values)
 
 
+@pytest.mark.parametrize("rule", list(pf.RULES))
+def test_no_lookahead_through_membership(factor_returns, rule):
+    """Weights at or before t must not change when membership snapshots and returns after t are scrambled, for every rule;
+    a universe taken from the LAST snapshot (look-ahead) must change them, so the comparison is able to catch it."""
+    idx = factor_returns.index
+    dates = _setup(factor_returns, None)
+    t = dates[2]
+    cols = list(factor_returns.columns)
+    late_joiners = {"B0_0", "B1_0"}
+    early = frozenset(c for c in cols if c not in late_joiners)
+    after_t = idx[idx > t][5]
+    pit = pd.Series([early, frozenset(cols)], index=pd.DatetimeIndex([idx[0], after_t]))
+    kw = dict(lookback=120, cost_bps=0, min_names=5)
+    base = bt.run_backtest(factor_returns, pit, pf.RULES[rule], dates[:3], **kw)
+
+    rng = np.random.default_rng(2)
+    scrambled_mem = pd.Series([early, frozenset(rng.choice(cols, 6, replace=False))], index=pit.index)
+    changed = factor_returns.copy()
+    changed.loc[changed.index > t] = rng.normal(0, 0.05, changed.loc[changed.index > t].shape)   # fixture scrambling of the future
+    alt = bt.run_backtest(changed, scrambled_mem, pf.RULES[rule], dates[:3], **kw)
+    for d in dates[:3]:
+        pd.testing.assert_series_equal(base.weights[d].sort_index(), alt.weights[d].sort_index())
+
+    last_snapshot = pd.Series([pit.iloc[-1]], index=pd.DatetimeIndex([idx[0]]))                   # look-ahead universe
+    leaky = bt.run_backtest(factor_returns, last_snapshot, pf.RULES[rule], dates[:3], **kw)
+    assert all(late_joiners <= set(leaky.weights[d].index) for d in dates[:3])
+    assert not any(late_joiners & set(base.weights[d].index) for d in dates[:3])
+
+
 def test_turnover_and_cost_accounting(factor_returns, membership):
     dates = _setup(factor_returns, membership)
     free = bt.run_backtest(factor_returns, membership, pf.equal_weight, dates, lookback=120, cost_bps=0)
